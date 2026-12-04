@@ -4,7 +4,7 @@ class EventEmitter {
   _events: Record<string, CallbackFunction[]>;
 
   constructor() {
-    this._events = {};
+    this._events = Object.create(null);
   }
 
   on<T>(event: string, callback: CallbackFunction<T>): void {
@@ -24,6 +24,10 @@ class EventEmitter {
 
     const indexOfCallback = eventCallbacks.indexOf(callback);
 
+    if (indexOfCallback === -1) {
+      return;
+    }
+
     eventCallbacks.splice(indexOfCallback, 1);
   }
 
@@ -34,7 +38,7 @@ class EventEmitter {
       return;
     }
 
-    eventCallbacks.forEach(function (callback) {
+    eventCallbacks.slice().forEach(function (callback) {
       callback(eventPayload);
     });
   }
