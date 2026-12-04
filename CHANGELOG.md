@@ -3,6 +3,9 @@
 ## UNRELEASED
 
 - feat(deps): Add [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) to the repo
+- fix: `off()` with a callback that was never registered no longer removes the last listener
+- fix: `emit()` runs a snapshot of the listeners, so one that removes itself no longer skips the next
+- fix: event names like `constructor` and `toString` work instead of throwing
 
 ## 2.0.4
 

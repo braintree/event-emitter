@@ -60,6 +60,59 @@ describe("EventEmitter", () => {
     expect(spy3).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves every listener in place when unsubscribing a callback that was never registered", () => {
+    const emitter = new EventEmitter();
+    const spy1 = jest.fn();
+    const spy2 = jest.fn();
+    const unregisteredSpy = jest.fn();
+
+    emitter.on("foo", spy1);
+    emitter.on("foo", spy2);
+
+    emitter.off("foo", unregisteredSpy);
+
+    emitter.emit("foo");
+
+    expect(spy1).toHaveBeenCalledTimes(1);
+    expect(spy2).toHaveBeenCalledTimes(1);
+  });
+
+  it("still calls the next listener when a listener unsubscribes itself during emit", () => {
+    const emitter = new EventEmitter();
+    const selfRemovingListener = jest.fn(() => {
+      emitter.off("foo", selfRemovingListener);
+    });
+    const nextListener = jest.fn();
+
+    emitter.on("foo", selfRemovingListener);
+    emitter.on("foo", nextListener);
+
+    emitter.emit("foo");
+    emitter.emit("foo");
+
+    expect(selfRemovingListener).toHaveBeenCalledTimes(1);
+    expect(nextListener).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["constructor", "toString", "hasOwnProperty", "__proto__"])(
+    "can subscribe to and emit an event named %s",
+    (eventName) => {
+      const emitter = new EventEmitter();
+      const spy = jest.fn();
+
+      expect(emitter.hasListener(eventName)).toBe(false);
+      expect(function () {
+        emitter.emit(eventName);
+      }).not.toThrow();
+
+      emitter.on(eventName, spy);
+      emitter.emit(eventName, "payload");
+
+      expect(spy).toHaveBeenCalledWith("payload");
+      expect(emitter.hasListener(eventName)).toBe(true);
+    },
+  );
+
   it("calls events with payload", (done) => {
     const expected = "somethinghere";
     const emitter = new EventEmitter();
